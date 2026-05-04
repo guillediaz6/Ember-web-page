@@ -1,0 +1,1697 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EMBER — Craft Burgers</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Playfair+Display:ital,wght@0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500&family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&display=swap"
+        rel="stylesheet">
+    <style>
+        *,
+        *::before,
+        *::after {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --carbon: #0e0c0a;
+            --deep: #161310;
+            --brown: #6b3f1f;
+            --toasted: #9b5a2a;
+            --amber: #c4752a;
+            --fire: #d4823a;
+            --warm: #e8a855;
+            --cream: #f5ede0;
+            --beige: #ede0cc;
+            --bone: #d9c9b0;
+            --red-gourmet: #7a1e1e;
+            --red-deep: #5c1515;
+            --text-dim: rgba(245, 237, 224, 0.45);
+            --text-mid: rgba(245, 237, 224, 0.7);
+            --serif: 'Playfair Display', Georgia, serif;
+            --display: 'Bebas Neue', sans-serif;
+            --body: 'DM Sans', sans-serif;
+            --italic: 'Cormorant Garamond', Georgia, serif;
+        }
+
+        html {
+            scroll-behavior: smooth;
+        }
+
+        body {
+            background: var(--carbon);
+            color: var(--cream);
+            font-family: var(--body);
+            overflow-x: hidden;
+        }
+
+
+
+        /* NAV */
+        nav {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            z-index: 100;
+            padding: 28px 60px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            mix-blend-mode: normal;
+        }
+
+        nav::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(to bottom, rgba(14, 12, 10, 0.9) 0%, transparent 100%);
+            pointer-events: none;
+        }
+
+        .nav-logo {
+            font-family: var(--display);
+            font-size: 28px;
+            letter-spacing: 0.15em;
+            color: var(--cream);
+            text-decoration: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-logo span {
+            color: var(--amber);
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 48px;
+            list-style: none;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-links a {
+            color: var(--text-mid);
+            text-decoration: none;
+            font-size: 11px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            font-weight: 400;
+            transition: color 0.3s;
+        }
+
+        .nav-links a:hover {
+            color: var(--cream);
+        }
+
+        .nav-cta {
+            font-family: var(--body);
+            font-size: 11px;
+            letter-spacing: 0.2em;
+            text-transform: uppercase;
+            color: var(--carbon);
+            background: var(--amber);
+            border: none;
+            padding: 14px 28px;
+            cursor: pointer;
+            font-weight: 500;
+            transition: background 0.3s, transform 0.2s;
+            position: relative;
+            z-index: 1;
+        }
+
+        .nav-cta:hover {
+            background: var(--warm);
+            transform: translateY(-1px);
+        }
+
+        /* ─── HERO ─── */
+        #hero {
+            height: 100vh;
+            min-height: 700px;
+            position: relative;
+            display: flex;
+            align-items: flex-end;
+            overflow: hidden;
+        }
+
+        .hero-bg {
+            position: absolute;
+            inset: 0;
+            background:
+                linear-gradient(to bottom, rgba(14, 12, 10, 0.4) 0%, rgba(14, 12, 10, 0.9) 100%),
+                url('portada.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        /* Cinematic burger SVG illustration */
+        .hero-burger {
+            position: absolute;
+            right: -5%;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 55%;
+            max-width: 900px;
+            height: auto;
+            object-fit: contain;
+            opacity: 0;
+            filter: drop-shadow(0 20px 50px rgba(0, 0, 0, 0.5));
+            animation: heroFadeSlide 1.6s cubic-bezier(0.22, 1, 0.36, 1) 0.4s forwards;
+            z-index: 1;
+        }
+
+        .hero-smoke {
+            position: absolute;
+            bottom: 0;
+            right: 5%;
+            width: 48%;
+            height: 70%;
+            pointer-events: none;
+            opacity: 0.25;
+            background: radial-gradient(ellipse 80% 60% at 50% 100%, rgba(180, 120, 40, 0.4) 0%, transparent 70%);
+            animation: smokeFloat 8s ease-in-out infinite alternate;
+        }
+
+        @keyframes heroFadeSlide {
+            from {
+                opacity: 0;
+                transform: translateY(-48%) translateX(40px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(-52%) translateX(0);
+            }
+        }
+
+        @keyframes smokeFloat {
+            from {
+                transform: translateY(0) scaleX(1);
+                opacity: 0.2;
+            }
+
+            to {
+                transform: translateY(-20px) scaleX(1.08);
+                opacity: 0.3;
+            }
+        }
+
+        .hero-content {
+            position: relative;
+            z-index: 2;
+            padding: 0 60px 90px;
+            max-width: 680px;
+        }
+
+        .hero-eyebrow {
+            font-size: 11px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-bottom: 28px;
+            font-weight: 400;
+            opacity: 0;
+            animation: fadeUp 1s ease 0.8s forwards;
+        }
+
+        .hero-title {
+            font-family: var(--display);
+            font-size: clamp(86px, 10.5vw, 148px);
+            line-height: 0.92;
+            letter-spacing: 0.02em;
+            color: var(--cream);
+            margin-bottom: 0;
+            opacity: 0;
+            animation: fadeUp 1s ease 1s forwards;
+        }
+
+        .hero-title .line-accent {
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 237, 224, 0.35);
+            display: block;
+        }
+
+        .hero-title .line-fire {
+            color: var(--amber);
+            display: block;
+        }
+
+        .hero-sub {
+            margin-top: 32px;
+            font-family: var(--italic);
+            font-size: 19px;
+            font-style: italic;
+            color: var(--text-mid);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 380px;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.25s forwards;
+        }
+
+        .hero-actions {
+            margin-top: 52px;
+            display: flex;
+            align-items: center;
+            gap: 40px;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.5s forwards;
+        }
+
+        .btn-primary {
+            display: inline-flex;
+            align-items: center;
+            gap: 14px;
+            background: var(--amber);
+            color: var(--carbon);
+            font-size: 11px;
+            letter-spacing: 0.25em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 18px 38px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn-primary::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: var(--warm);
+            transform: scaleX(0);
+            transform-origin: left;
+            transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .btn-primary:hover::before {
+            transform: scaleX(1);
+        }
+
+        .btn-primary span {
+            position: relative;
+            z-index: 1;
+        }
+
+        .btn-arrow {
+            width: 18px;
+            height: 1px;
+            background: var(--carbon);
+            position: relative;
+            z-index: 1;
+            transition: width 0.3s;
+        }
+
+        .btn-primary:hover .btn-arrow {
+            width: 26px;
+        }
+
+
+
+        .hero-stat {
+            position: absolute;
+            right: 56px;
+            bottom: 90px;
+            z-index: 2;
+            text-align: right;
+            opacity: 0;
+            animation: fadeUp 1s ease 1.8s forwards;
+        }
+
+        .hero-stat-num {
+            font-family: var(--display);
+            font-size: 72px;
+            line-height: 1;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(196, 117, 42, 0.5);
+        }
+
+        .hero-stat-label {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-top: 4px;
+        }
+
+        @keyframes fadeUp {
+            from {
+                opacity: 0;
+                transform: translateY(24px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* ─── MARQUEE ─── */
+        .marquee-strip {
+            background: var(--amber);
+            padding: 16px 0;
+            overflow: hidden;
+            white-space: nowrap;
+        }
+
+        .marquee-inner {
+            display: inline-flex;
+            animation: marquee 18s linear infinite;
+        }
+
+        .marquee-item {
+            font-family: var(--display);
+            font-size: 22px;
+            letter-spacing: 0.1em;
+            color: var(--carbon);
+            padding: 0 48px;
+        }
+
+        .marquee-dot {
+            color: var(--red-gourmet);
+            font-size: 26px;
+            vertical-align: middle;
+        }
+
+        @keyframes marquee {
+            from {
+                transform: translateX(0);
+            }
+
+            to {
+                transform: translateX(-50%);
+            }
+        }
+
+        /* ─── BRAND STORY ─── */
+        #story {
+            padding: 160px 60px;
+            display: grid;
+            grid-template-columns: 1fr 1.1fr;
+            gap: 0;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+
+
+        .story-left {
+            position: relative;
+            z-index: 1;
+            padding-left: 6vw;
+            padding-right: 40px;
+        }
+
+        .section-label {
+            font-size: 10px;
+            letter-spacing: 0.4em;
+            text-transform: uppercase;
+            color: var(--amber);
+            font-weight: 400;
+            margin-bottom: 32px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .section-label::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--amber);
+            flex-shrink: 0;
+        }
+
+        .story-title {
+            font-family: var(--serif);
+            font-size: clamp(40px, 4.5vw, 64px);
+            font-weight: 900;
+            line-height: 1.05;
+            margin-bottom: 36px;
+        }
+
+        .story-title em {
+            font-style: italic;
+            font-weight: 400;
+            color: var(--amber);
+        }
+
+        .story-body {
+            font-family: var(--italic);
+            font-size: 17px;
+            font-weight: 300;
+            line-height: 1.9;
+            color: var(--text-mid);
+            margin-bottom: 48px;
+        }
+
+        .story-since-bg {
+            position: absolute;
+            bottom: -40px;
+            left: 6vw;
+            font-family: var(--display);
+            font-size: clamp(140px, 18vw, 240px);
+            line-height: 0.8;
+            color: rgba(245, 237, 224, 0.07);
+            letter-spacing: -0.02em;
+            pointer-events: none;
+            user-select: none;
+            z-index: -1;
+            white-space: nowrap;
+        }
+
+        .story-right {
+            position: relative;
+        }
+
+        .story-img-frame {
+            position: relative;
+            aspect-ratio: 4/5;
+            background: transparent;
+            overflow: visible;
+        }
+
+        .story-img-inner {
+            width: 100%;
+            height: 100%;
+            background: transparent;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .image-cloud-container {
+            width: 75%;
+            height: 75%;
+            background: rgba(14, 12, 10, 0.2);
+            border-radius: 30% 70% 70% 30% / 30% 30% 70% 70%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+            position: relative;
+            transition: all 0.4s ease;
+        }
+
+        .image-cloud-container:hover {
+            background: rgba(14, 12, 10, 0.4);
+        }
+
+
+
+        .image-cloud-container img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            position: relative;
+            z-index: 2;
+        }
+
+
+
+
+
+        /* ─── BURGERS SECTION ─── */
+        #menu {
+            padding: 120px 60px;
+            position: relative;
+        }
+
+
+
+        .menu-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-end;
+            margin-bottom: 80px;
+        }
+
+        .menu-title {
+            font-family: var(--display);
+            font-size: clamp(64px, 8vw, 110px);
+            line-height: 0.9;
+            letter-spacing: 0.02em;
+        }
+
+        .menu-title span {
+            display: block;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 237, 224, 0.3);
+        }
+
+        .menu-subtitle {
+            font-family: var(--italic);
+            font-size: 17px;
+            font-style: italic;
+            color: var(--text-dim);
+            max-width: 280px;
+            text-align: right;
+            line-height: 1.7;
+            font-weight: 300;
+        }
+
+        .burgers-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1.4fr;
+            grid-template-rows: auto auto;
+            gap: 2px;
+            margin-bottom: 60px;
+        }
+
+        .menu-footer {
+            display: flex;
+            justify-content: center;
+            width: 100%;
+        }
+
+        .btn-epic {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: transparent;
+            color: var(--amber);
+            font-family: var(--display);
+            font-size: 28px;
+            letter-spacing: 0.1em;
+            text-transform: uppercase;
+            padding: 30px 80px;
+            text-decoration: none;
+            border: 1px solid rgba(196, 117, 42, 0.3);
+            cursor: pointer;
+        }
+
+        .burger-card {
+            position: relative;
+            overflow: hidden;
+            background: #000;
+            min-height: 360px;
+        }
+
+        .burger-card:first-child {
+            grid-row: 1 / 3;
+            grid-column: 3 / 4;
+            min-height: 720px;
+        }
+
+        .burger-card-inner {
+            position: relative;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            padding: 24px;
+            z-index: 2;
+        }
+
+        .burger-bg {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(180deg, rgba(14, 12, 10, 0) 40%, rgba(14, 12, 10, 0.95) 100%);
+            z-index: 1;
+        }
+
+        .burger-img-wrapper {
+            position: absolute;
+            inset: 0;
+            z-index: 0;
+            padding: 0;
+            margin: 0;
+            border: none;
+            background: none;
+        }
+
+        .burger-img-wrapper::before {
+            display: none;
+        }
+
+        .burger-img-wrapper img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            filter: brightness(0.9) contrast(1.05);
+        }
+
+        .burger-tag,
+        .burger-name,
+        .burger-desc,
+        .burger-price {
+            position: relative;
+            z-index: 2;
+        }
+
+        .burger-tag {
+            font-size: 9px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--amber);
+            font-weight: 400;
+            margin-bottom: 10px;
+        }
+
+        .burger-name {
+            font-family: var(--display);
+            font-size: clamp(28px, 3vw, 42px);
+            line-height: 0.95;
+            letter-spacing: 0.03em;
+            margin-bottom: 12px;
+        }
+
+        .burger-card:first-child .burger-name {
+            font-size: clamp(42px, 4vw, 62px);
+        }
+
+        .burger-desc {
+            font-family: var(--italic);
+            font-size: 14px;
+            font-style: italic;
+            color: var(--text-mid);
+            font-weight: 300;
+            line-height: 1.6;
+            max-width: 280px;
+            margin-bottom: 20px;
+        }
+
+        .burger-price {
+            font-family: var(--display);
+            font-size: 28px;
+            color: var(--amber);
+            letter-spacing: 0.05em;
+        }
+
+        .burger-card:first-child .burger-price {
+            font-size: 36px;
+        }
+
+
+
+
+
+
+        /* ─── EXPERIENCE ─── */
+        #experience {
+            position: relative;
+            padding: 0;
+            overflow: hidden;
+            background: #000;
+        }
+
+        .exp-cinematic {
+            position: relative;
+            min-height: 85vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            background-image:
+                linear-gradient(180deg, #0e0c0a 0%, rgba(14, 12, 10, 0.5) 15%, rgba(14, 12, 10, 0) 35%, rgba(14, 12, 10, 0.85) 75%, #0e0c0a 100%),
+                linear-gradient(90deg, rgba(14, 12, 10, 0.55) 0%, transparent 60%),
+                url('local.png');
+            background-size: cover;
+            background-position: center 40%;
+            background-attachment: fixed;
+            background-repeat: no-repeat;
+        }
+
+        .exp-bg-img {
+            display: none;
+        }
+
+        .exp-content {
+            position: relative;
+            z-index: 2;
+            padding: 80px 80px 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .exp-label-tag {
+            font-size: 10px;
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            color: var(--amber);
+            font-weight: 400;
+            margin-bottom: 28px;
+            display: flex;
+            align-items: center;
+            gap: 16px;
+        }
+
+        .exp-label-tag::before {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--amber);
+        }
+
+        .exp-main-title {
+            font-family: var(--display);
+            font-size: clamp(70px, 10vw, 160px);
+            line-height: 0.9;
+            letter-spacing: 0.01em;
+            max-width: 800px;
+            margin-bottom: 0;
+        }
+
+        .exp-main-title em {
+            font-family: var(--italic);
+            font-style: italic;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 237, 224, 0.5);
+        }
+
+        .exp-bottom-bar {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            align-items: flex-end;
+            justify-content: space-between;
+            padding: 40px 80px 60px;
+            gap: 40px;
+            flex-wrap: wrap;
+        }
+
+        .exp-description {
+            font-family: var(--italic);
+            font-size: 15px;
+            line-height: 1.8;
+            color: rgba(245, 237, 224, 0.65);
+            font-style: italic;
+            max-width: 380px;
+        }
+
+        .exp-features {
+            display: flex;
+            gap: 2px;
+        }
+
+        .exp-feature {
+            background: rgba(245, 237, 224, 0.04);
+            border: 1px solid rgba(245, 237, 224, 0.08);
+            padding: 20px 28px;
+            text-align: center;
+            backdrop-filter: blur(8px);
+        }
+
+        .exp-feature-num {
+            font-family: var(--display);
+            font-size: 32px;
+            color: var(--amber);
+            letter-spacing: 0.05em;
+            display: block;
+        }
+
+        .exp-feature-label {
+            font-size: 8px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: rgba(245, 237, 224, 0.45);
+            display: block;
+            margin-top: 4px;
+        }
+
+        /* ─── REVIEWS ─── */
+        #reviews {
+            padding: 140px 80px;
+            background: var(--carbon);
+            position: relative;
+            overflow: hidden;
+        }
+
+        #reviews::before {
+            content: '“';
+            font-family: var(--display);
+            font-size: min(40vw, 500px);
+            color: rgba(196, 117, 42, 0.04);
+            position: absolute;
+            top: -60px;
+            left: 40px;
+            line-height: 1;
+            pointer-events: none;
+            user-select: none;
+        }
+
+        .reviews-inner {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Panel izquierdo: rating + reseña destacada */
+        .reviews-left {
+            background: #0a0804;
+            padding: 64px;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            min-height: 600px;
+            border: 1px solid rgba(245, 237, 224, 0.05);
+        }
+
+        .reviews-rating-badge {
+            display: flex;
+            align-items: flex-end;
+            gap: 20px;
+            margin-bottom: 60px;
+        }
+
+        .reviews-rating-num {
+            font-family: var(--display);
+            font-size: 100px;
+            line-height: 0.9;
+            color: var(--cream);
+            letter-spacing: -0.02em;
+        }
+
+        .reviews-rating-detail {
+            padding-bottom: 8px;
+        }
+
+        .reviews-rating-stars {
+            color: var(--amber);
+            font-size: 20px;
+            letter-spacing: 3px;
+            display: block;
+            margin-bottom: 6px;
+        }
+
+        .reviews-rating-source {
+            font-size: 9px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+        }
+
+        .reviews-featured-quote {
+            font-family: var(--italic);
+            font-size: clamp(20px, 2.5vw, 28px);
+            line-height: 1.5;
+            color: var(--cream);
+            font-style: italic;
+            position: relative;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .reviews-featured-author {
+            font-size: 10px;
+            letter-spacing: 0.3em;
+            text-transform: uppercase;
+            color: var(--amber);
+            margin-top: 28px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .reviews-featured-author::before {
+            content: '';
+            width: 30px;
+            height: 1px;
+            background: var(--amber);
+        }
+
+        /* Panel derecho: columna de reseñas */
+        .reviews-right {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .review-card {
+            background: #080603;
+            border: 1px solid rgba(245, 237, 224, 0.04);
+            padding: 36px 40px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            flex: 1;
+        }
+
+        .review-stars {
+            color: var(--amber);
+            font-size: 13px;
+            letter-spacing: 3px;
+        }
+
+        .review-text {
+            font-family: var(--italic);
+            font-size: 15px;
+            line-height: 1.75;
+            color: var(--text-mid);
+            font-style: italic;
+            flex-grow: 1;
+        }
+
+        .review-author {
+            font-family: var(--body);
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: rgba(245, 237, 224, 0.4);
+        }
+
+        /* ─── CTA ─── */
+        #cta {
+            padding: 180px 60px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+            background: linear-gradient(180deg, var(--carbon) 0%, #0f0a06 50%, var(--carbon) 100%);
+        }
+
+        #cta::before {
+            content: 'EMBER';
+            font-family: var(--display);
+            font-size: min(30vw, 360px);
+            letter-spacing: -0.05em;
+            color: rgba(245, 237, 224, 0.018);
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            pointer-events: none;
+            white-space: nowrap;
+        }
+
+        .cta-eyebrow {
+            font-size: 10px;
+            letter-spacing: 0.45em;
+            text-transform: uppercase;
+            color: var(--amber);
+            font-weight: 400;
+            margin-bottom: 36px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .cta-eyebrow::before,
+        .cta-eyebrow::after {
+            content: '';
+            width: 40px;
+            height: 1px;
+            background: var(--amber);
+        }
+
+        .cta-title {
+            font-family: var(--display);
+            font-size: clamp(80px, 10vw, 150px);
+            line-height: 0.88;
+            letter-spacing: 0.03em;
+            margin-bottom: 32px;
+            position: relative;
+        }
+
+        .cta-title span {
+            display: block;
+            color: transparent;
+            -webkit-text-stroke: 1px rgba(245, 237, 224, 0.3);
+        }
+
+        .cta-sub {
+            font-family: var(--italic);
+            font-size: 20px;
+            font-style: italic;
+            font-weight: 300;
+            color: var(--text-mid);
+            margin-bottom: 64px;
+        }
+
+        .cta-actions {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 32px;
+            flex-wrap: wrap;
+        }
+
+        .btn-cta-main {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            background: var(--amber);
+            color: var(--carbon);
+            font-size: 11px;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            font-weight: 500;
+            padding: 22px 52px;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: var(--body);
+            transition: all 0.3s;
+        }
+
+        .btn-cta-main:hover {
+            background: var(--warm);
+            transform: translateY(-2px);
+            box-shadow: 0 20px 40px rgba(196, 117, 42, 0.25);
+        }
+
+        .btn-cta-outline {
+            display: inline-flex;
+            align-items: center;
+            gap: 16px;
+            border: 1px solid rgba(245, 237, 224, 0.2);
+            color: var(--cream);
+            font-size: 11px;
+            letter-spacing: 0.28em;
+            text-transform: uppercase;
+            font-weight: 400;
+            padding: 22px 52px;
+            text-decoration: none;
+            cursor: pointer;
+            font-family: var(--body);
+            transition: all 0.3s;
+        }
+
+        .btn-cta-outline:hover {
+            border-color: var(--amber);
+            color: var(--amber);
+        }
+
+        .cta-location {
+            margin-top: 80px;
+            display: flex;
+            justify-content: center;
+            gap: 60px;
+            flex-wrap: wrap;
+        }
+
+        .cta-loc-item {
+            text-align: center;
+        }
+
+        .cta-loc-label {
+            font-size: 9px;
+            letter-spacing: 0.35em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            margin-bottom: 10px;
+        }
+
+        .cta-loc-value {
+            font-family: var(--serif);
+            font-size: 18px;
+            color: var(--cream);
+        }
+
+        /* ─── FOOTER ─── */
+        footer {
+            border-top: 1px solid rgba(245, 237, 224, 0.06);
+            padding: 80px 60px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 40px;
+            text-align: center;
+        }
+
+        .footer-logo {
+            font-family: var(--display);
+            font-size: 24px;
+            letter-spacing: 0.15em;
+            color: var(--cream);
+        }
+
+        .footer-logo span {
+            color: var(--amber);
+        }
+
+        .footer-links {
+            display: flex;
+            gap: 36px;
+            list-style: none;
+        }
+
+        .footer-social {
+            display: flex;
+            gap: 32px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-social a {
+            color: var(--text-dim);
+            transition: color 0.3s, transform 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .footer-social a:hover {
+            color: var(--amber);
+            transform: translateY(-2px);
+        }
+
+        .footer-social svg {
+            width: 32px;
+            height: 32px;
+        }
+
+        .footer-links a {
+            font-size: 10px;
+            letter-spacing: 0.22em;
+            text-transform: uppercase;
+            color: var(--text-dim);
+            text-decoration: none;
+            transition: color 0.3s;
+            cursor: pointer;
+        }
+
+        .footer-links a:hover {
+            color: var(--cream);
+        }
+
+        .footer-copy {
+            font-size: 11px;
+            color: var(--text-dim);
+            letter-spacing: 0.1em;
+        }
+
+        /* ─── SCROLL REVEAL ─── */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1), transform 0.9s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        .reveal-delay-1 {
+            transition-delay: 0.1s;
+        }
+
+        .reveal-delay-2 {
+            transition-delay: 0.2s;
+        }
+
+        .reveal-delay-3 {
+            transition-delay: 0.35s;
+        }
+
+        @media (max-width: 1100px) {
+
+            #story,
+            .exp-grid {
+                grid-template-columns: 1fr;
+                gap: 80px;
+            }
+
+            .story-badge {
+                left: auto;
+                right: 40px;
+                bottom: -30px;
+            }
+
+            .burgers-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .burger-card:first-child {
+                grid-row: auto;
+                grid-column: auto;
+            }
+
+            .burger-card:first-child .burger-card-inner {
+                min-height: 400px;
+            }
+
+
+        }
+
+        @media (max-width: 768px) {
+            nav {
+                padding: 20px 24px;
+            }
+
+            .nav-links {
+                display: none;
+            }
+
+            .hero-content {
+                padding: 0 24px 80px;
+            }
+
+            .hero-burger {
+                opacity: 0.3;
+            }
+
+            #story,
+            #menu,
+            #ingredients,
+            #gallery,
+            #experience,
+            #reviews,
+            #cta {
+                padding: 80px 24px;
+            }
+
+            footer {
+                padding: 40px 24px;
+                flex-direction: column;
+                align-items: flex-start;
+            }
+
+            .burgers-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .ingredients-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .gallery-grid {
+                display: flex;
+                flex-direction: column;
+            }
+
+            .g-cell {
+                height: 260px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+
+
+    <!-- NAV -->
+    <nav>
+        <a href="#" class="nav-logo">EMB<span>E</span>R</a>
+        <ul class="nav-links">
+            <li><a href="#story">Historia</a></li>
+            <li><a href="#menu">Menú</a></li>
+            <li><a href="#experience">Local</a></li>
+            <li><a href="#gallery">Galería</a></li>
+        </ul>
+
+    </nav>
+
+    <!-- ═══ HERO ═══ -->
+    <section id="hero">
+        <div class="hero-bg"></div>
+        <div class="hero-smoke"></div>
+
+        <!-- Hero background image -->
+
+
+        <div class="hero-content">
+            <p class="hero-eyebrow">Craft Burgers · Madrid · Est. 2019</p>
+            <h1 class="hero-title">
+                <span>SMASHED</span>
+                <span class="line-accent">TO</span>
+                <span class="line-fire">PERFECTION</span>
+            </h1>
+            <p class="hero-sub">Donde el fuego, el tiempo y los ingredientes más nobles se convierten en algo que no
+                olvidarás.</p>
+
+        </div>
+
+        <div class="hero-stat">
+            <div class="hero-stat-num">100%</div>
+            <div class="hero-stat-label">Carne Angus</div>
+        </div>
+    </section>
+
+    <!-- MARQUEE -->
+    <div class="marquee-strip">
+        <div class="marquee-inner">
+            <span class="marquee-item">SMASH BURGER <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">ANGUS BEEF <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">TRUFFLE SAUCE <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">HANDCRAFTED <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">EMBER GRILL <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">ARTISAN BUNS <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">SMASH BURGER <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">ANGUS BEEF <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">TRUFFLE SAUCE <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">HANDCRAFTED <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">EMBER GRILL <span class="marquee-dot">·</span></span>
+            <span class="marquee-item">ARTISAN BUNS <span class="marquee-dot">·</span></span>
+        </div>
+    </div>
+
+    <!-- ═══ STORY ═══ -->
+    <section id="story">
+        <div class="story-left reveal">
+            <p class="section-label">Nuestra historia</p>
+            <h2 class="story-title">Nacidos del<br><em>fuego & obsesión</em></h2>
+            <p class="story-body">
+                Todo comenzó en 2018 con una pequeña parrilla, mucho humo y una obsesión: encontrar la hamburguesa
+                definitiva. Lo que empezó como un experimento entre amigos se convirtió en una búsqueda incansable de la
+                excelencia. No buscábamos ser los más rápidos, sino los que mejor entendieran el lenguaje del fuego y el
+                respeto por el producto.<br><br>
+                Ember no es una hamburguesería convencional. Es el resultado de años perfeccionando la técnica del
+                <em>smash</em>, seleccionando cortes de carne Angus con la infiltración exacta de grasa y colaborando
+                con panaderos locales para crear un brioche que no solo sostiene, sino que eleva el conjunto.<br><br>
+                Creemos en la honestidad de la cocina: sin artificios, sin atajos. Solo fuego, tiempo y los ingredientes
+                más nobles. Cada burger es una declaración de intenciones, una pieza de artesanía gastronómica diseñada
+                para aquellos que, como nosotros, no se conforman con lo ordinario.<br><br>
+                Bienvenido a nuestra historia. Bienvenido a la obsesión por el detalle.
+            </p>
+            <div class="story-since-bg">
+                DESDE 2018
+            </div>
+        </div>
+
+        <div class="story-right reveal reveal-delay-2">
+            <div class="story-img-frame">
+                <div class="story-img-inner">
+                    <!-- Contenedor en forma de nube (blob) preparado para imagen -->
+                    <div class="image-cloud-container">
+                        <img src="historia.png" alt="Nuestra historia">
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══ MENU ═══ -->
+    <section id="menu">
+        <div class="menu-header reveal">
+            <div class="menu-title">
+                Nuestras<br>
+                <span>Hamburguesas</span>
+            </div>
+
+        </div>
+
+        <div class="burgers-grid">
+
+            <!-- Card 1 — featured -->
+            <div class="burger-card reveal">
+                <div class="burger-card-inner">
+                    <div class="burger-bg b1-bg"></div>
+                    <div class="burger-img-wrapper">
+                        <img src="burger1.png" alt="La Clásica Ember">
+                    </div>
+                    <p class="burger-tag">La Más Vendida · #01</p>
+                    <h3 class="burger-name">LA CLÁSICA<br>EMBER</h3>
+                    <p class="burger-desc">Angus 200g smashed, queso cheddar curado, lechuga mantequilla, tomate
+                        heirloom, ember sauce.</p>
+                    <div class="burger-price">14€</div>
+                    <div class="burger-hover-line"></div>
+                </div>
+            </div>
+
+            <!-- Card 2 -->
+            <div class="burger-card reveal reveal-delay-1">
+                <div class="burger-card-inner">
+                    <div class="burger-bg b2-bg"></div>
+                    <div class="burger-img-wrapper">
+                        <img src="burger2.png" alt="Trufa Negra">
+                    </div>
+                    <p class="burger-tag">Edición Negra · #02</p>
+                    <h3 class="burger-name">TRUFA<br>NEGRA</h3>
+                    <p class="burger-desc">Doble smash, brie fundido, salsa de trufa negra, rúcula.</p>
+                    <div class="burger-price">18€</div>
+                    <div class="burger-hover-line"></div>
+                </div>
+            </div>
+
+            <!-- Card 3 -->
+            <div class="burger-card reveal reveal-delay-2">
+                <div class="burger-card-inner">
+                    <div class="burger-bg b3-bg"></div>
+                    <div class="burger-img-wrapper">
+                        <img src="burger3.png" alt="Golden Crispy">
+                    </div>
+                    <p class="burger-tag">Dulce & Picante · #03</p>
+                    <h3 class="burger-name">GOLDEN<br>CRISPY</h3>
+                    <p class="burger-desc">Smash con cebolla caramelizada, cheddar, pickles artesanos, mayo de chipotle.
+                    </p>
+                    <div class="burger-price">15€</div>
+                    <div class="burger-hover-line"></div>
+                </div>
+            </div>
+
+            <!-- Card 4 -->
+            <div class="burger-card reveal reveal-delay-1">
+                <div class="burger-card-inner">
+                    <div class="burger-bg b4-bg"></div>
+                    <div class="burger-img-wrapper">
+                        <img src="burger4.png" alt="Diablo Verde">
+                    </div>
+                    <p class="burger-tag">Serie de Fuego · #04</p>
+                    <h3 class="burger-name">DIABLO<br>VERDE</h3>
+                    <p class="burger-desc">Jalapeños frescos, pepper jack, guacamole, cebolla morada encurtida.</p>
+                    <div class="burger-price">16€</div>
+                    <div class="burger-hover-line"></div>
+                </div>
+            </div>
+
+            <!-- Card 5 -->
+            <div class="burger-card reveal reveal-delay-2">
+                <div class="burger-card-inner">
+                    <div class="burger-bg b5-bg"></div>
+                    <div class="burger-img-wrapper">
+                        <img src="burger5.png" alt="Blue Velvet">
+                    </div>
+                    <p class="burger-tag">Premium · #05</p>
+                    <h3 class="burger-name">BLUE<br>VELVET</h3>
+                    <p class="burger-desc">Doble smash, queso azul, bacon ahumado, rúcula, miel de trufa.</p>
+                    <div class="burger-price">19€</div>
+                    <div class="burger-hover-line"></div>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="menu-footer reveal">
+            <a href="#" class="btn-epic">
+                <span>Ver carta completa</span>
+            </a>
+        </div>
+    </section>
+
+    <!-- ═══ EXPERIENCE / LOCAL ═══ -->
+    <section id="experience">
+        <div class="exp-cinematic">
+
+            <!-- Imagen de fondo -->
+            <div class="exp-bg-img">
+                <img src="local.png" alt="Interior de Ember">
+            </div>
+
+            <!-- Título editorial sobre la imagen -->
+            <div class="exp-content reveal">
+                <p class="exp-label-tag">Nuestro restaurante</p>
+                <h2 class="exp-main-title">UN LUGAR<br><em>diferente</em></h2>
+            </div>
+
+            <!-- Barra inferior con descripción y estadísticas -->
+            <div class="exp-bottom-bar">
+                <p class="exp-description reveal">
+                    Un espacio íntimo diseñado para que el producto sea el protagonista. Madera, acero, brasa y una
+                    obsesión compartida por el detalle.
+                </p>
+                <div class="exp-features reveal reveal-delay-1">
+                    <div class="exp-feature">
+                        <span class="exp-feature-num">80</span>
+                        <span class="exp-feature-label">Comensales</span>
+                    </div>
+                    <div class="exp-feature">
+                        <span class="exp-feature-num">1</span>
+                        <span class="exp-feature-label">Sala privada</span>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══ REVIEWS ═══ -->
+    <section id="reviews">
+        <div class="reviews-inner">
+
+            <!-- Panel izquierdo: rating + cita destacada -->
+            <div class="reviews-left reveal">
+                <div class="reviews-rating-badge">
+                    <span class="reviews-rating-num">4.9</span>
+                    <div class="reviews-rating-detail">
+                        <span class="reviews-rating-stars">★★★★★</span>
+                        <span class="reviews-rating-source">+200 valoraciones · Google</span>
+                    </div>
+                </div>
+
+                <div class="reviews-featured-quote">
+                    “Ember no es solo una hamburguesa. Es la mejor experiencia gastronómica que puedes tener en Madrid
+                    por menos de 20€. La Trufa Negra es leyenda.”
+                    <div class="reviews-featured-author">Marcos V. · Madrid</div>
+                </div>
+            </div>
+
+            <!-- Panel derecho: tarjetas de reseñas -->
+            <div class="reviews-right">
+                <div class="review-card reveal">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">“La mejor smash burger que he probado en Madrid. La carne tiene un sabor a
+                        brasa increíble y el brioche es perfecto.”</p>
+                    <div class="review-author">Carlos M.</div>
+                </div>
+                <div class="review-card reveal reveal-delay-1">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">“El nivel de detalle es absurdo. Volveré cada semana.”</p>
+                    <div class="review-author">Elena R.</div>
+                </div>
+                <div class="review-card reveal reveal-delay-2">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">“Local increíble, atención de 10 y unas hamburguesas que te dejan sin
+                        palabras.”</p>
+                    <div class="review-author">David T.</div>
+                </div>
+                <div class="review-card reveal reveal-delay-1">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">“El Blue Velvet con queso azul y miel de trufa es una combinación que no
+                        esperaba y que ahora no puedo dejar de pedir.”</p>
+                    <div class="review-author">Raquel F.</div>
+                </div>
+                <div class="review-card reveal reveal-delay-2">
+                    <div class="review-stars">★★★★★</div>
+                    <p class="review-text">“Vine por primera vez con amigos y ahora somos clientes fijos. La Golden
+                        Crispy con cebolla caramelizada es adictiva.”</p>
+                    <div class="review-author">Jorge P.</div>
+                </div>
+            </div>
+
+        </div>
+    </section>
+
+    <!-- ═══ CTA ═══ -->
+    <section id="cta">
+        <p class="cta-eyebrow reveal">Reserva tu mesa</p>
+        <h2 class="cta-title reveal">
+            COME<br>
+            <span>Y</span><br>
+            VUELVE
+        </h2>
+        <p class="cta-sub reveal">Porque una vez no es suficiente.</p>
+        <div class="cta-actions reveal">
+            <a href="#" class="btn-cta-main">LLama y reserva ya</a>
+
+        </div>
+        <div class="cta-location reveal reveal-delay-2">
+            <div class="cta-loc-item">
+                <div class="cta-loc-label">Dirección</div>
+                <div class="cta-loc-value">Calle Fuencarral, 42 · Gran Canaria</div>
+            </div>
+            <div class="cta-loc-item">
+                <div class="cta-loc-label">Horario</div>
+                <div class="cta-loc-value">13:00 – 23:30 · Todos los días</div>
+            </div>
+            <div class="cta-loc-item">
+                <div class="cta-loc-label">Contacto</div>
+                <div class="cta-loc-value">+34 91 234 56 78</div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ═══ FOOTER ═══ -->
+    <footer>
+        <div class="footer-logo">EMB<span>E</span>R</div>
+        <div class="footer-social">
+            <a href="#" aria-label="Facebook">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                </svg>
+            </a>
+            <a href="#" aria-label="Instagram">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"
+                    stroke-linejoin="round">
+                    <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+                    <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+                    <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+                </svg>
+            </a>
+        </div>
+        <ul class="footer-links">
+
+
+
+        </ul>
+        <p class="footer-copy">© 2026 Ember Craft Burgers · Guillediaz.dev</p>
+    </footer>
+
+    <script>
+
+
+        // Scroll reveal
+        const revealEls = document.querySelectorAll('.reveal');
+        const obs = new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    e.target.classList.add('visible');
+                }
+            });
+        }, { threshold: 0.12, rootMargin: '0px 0px -40px 0px' });
+
+        revealEls.forEach(el => obs.observe(el));
+
+        // Parallax hero burger
+        window.addEventListener('scroll', () => {
+            const scrollY = window.scrollY;
+            const burger = document.querySelector('.hero-burger');
+            const smoke = document.querySelector('.hero-smoke');
+            if (burger) burger.style.transform = `translateY(calc(-52% + ${scrollY * 0.18}px)) translateX(0)`;
+            if (smoke) smoke.style.transform = `translateY(${scrollY * 0.12}px)`;
+
+            // Nav background
+            const nav = document.querySelector('nav');
+            if (scrollY > 60) {
+                nav.style.background = 'rgba(14,12,10,0.95)';
+            } else {
+                nav.style.background = '';
+            }
+        });
+
+        // Smooth counter animation for stats
+        function animateValue(el, start, end, duration) {
+            let startTime = null;
+            function step(timestamp) {
+                if (!startTime) startTime = timestamp;
+                const progress = Math.min((timestamp - startTime) / duration, 1);
+                el.textContent = Math.floor(progress * (end - start) + start);
+                if (progress < 1) requestAnimationFrame(step);
+            }
+            requestAnimationFrame(step);
+        }
+
+        new IntersectionObserver((entries) => {
+            entries.forEach(e => {
+                if (e.isIntersecting) {
+                    const nums = e.target.querySelectorAll('.stat-num');
+                    nums.forEach(n => {
+                        const val = parseInt(n.textContent);
+                        if (!isNaN(val)) animateValue(n, 0, val, 1200);
+                    });
+                }
+            });
+        }, { threshold: 0.3 }).observe(document.getElementById('story'));
+    </script>
+
+</body>
+
+</html>
